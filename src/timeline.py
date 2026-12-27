@@ -1,4 +1,5 @@
 import argparse
+from itertools import cycle
 import matplotlib.pyplot as plt
 import numpy
 import json
@@ -97,11 +98,15 @@ def linearChart(database: Database, chartIndex: int):
     primary = plt.gcf().add_subplot(gdspec[chartIndex])
     secondary = primary.twinx()
 
+    # Twin axes otherwise start independent color cycles at the same color.
+    palette = plt.rcParams["axes.prop_cycle"].by_key().get("color")
+    colors = cycle(palette or plt.rcParamsDefault["axes.prop_cycle"].by_key()["color"])
     for series in database.serieses:
         chart = primary if series.isPrimary else secondary
         style = "--" if series.isDashed else "-"
 
-        chart.plot(series.dates, series.data, label=series.name, linestyle=style)
+        chart.plot(series.dates, series.data, label=series.name, linestyle=style,
+                   color=next(colors))
     
     primary.legend(loc=2)
     if database.primaryAxis is not None:
